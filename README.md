@@ -2,15 +2,15 @@
 
 ![escapewatch console: the agent detecting all eight escape techniques in real time, each with its container, probe, and syscall-to-alert latency](docs/hero.png)
 
-Watches for container escapes from inside the Linux kernel with eBPF, so it sees
-the syscall as it happens instead of reading a log after the fact. It has probes
-for eight techniques, including the runC `/proc/self/exe` overwrite, Docker
-socket abuse from inside a container, and cgroup `release_agent` breakouts. On a
-scripted run against a live 6.10 kernel it caught all eight and named the
-container each one came from. It also raised two false positives, both on the
-capability probe, which is the noisy one by nature. Median latency from syscall
-to alert is 48 microseconds. It detects, it doesn't block. AI helped write the
-eBPF and the Go; it isn't part of the runtime.
+A tool I built that watches for container escapes from inside the Linux kernel
+using eBPF. Instead of reading logs after the fact, it sees the syscall as it
+happens.
+
+It looks for 8 escape techniques, like the runC `/proc/self/exe` overwrite,
+Docker socket abuse, and cgroup `release_agent` breakouts. On a test run against
+a real 6.10 kernel it caught all 8, with a median of 48 microseconds from syscall
+to alert. It only detects, it doesn't block. I used AI to help write the eBPF and
+Go code.
 
 <p align="center">
   <img src="docs/detect.gif" alt="live split-pane view: escape techniques running on the left, escapewatch detecting them in real time on the right" width="900">
