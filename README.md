@@ -65,9 +65,6 @@ example a `setns` immediately followed by an `execve`.
 
 ## How it works
 
-The agent has a kernel half and a userspace half, and the boundary between them
-is the point of the whole project.
-
 ```
   USER SPACE  (Go, cilium/ebpf)
   ┌────────────────────────────────────────────────────────────┐
@@ -90,120 +87,35 @@ is the point of the whole project.
   └────────────────────────────────────────────────────────────────┘
 ```
 
-Four design decisions do most of the work. Each one is explained below in plain
-terms first, then in the detail that makes it true.
-
-**1. The kernel figures out which container an event came from, not userspace.**
-
-Every alert needs to name its container. The obvious way is to report a process
-ID and look it up afterward in `/proc/<pid>/cgroup`. That approach fails on the
-events that matter most: an escape process often exits before the lookup runs,
-and a critical alert with no container attached to it is close to useless.
-
-So the probe reads the container identity inside the kernel instead. It walks the
-task's cgroup path, `task -> cgroups -> dfl_cgrp -> kn -> name`, using CO-RE
-relocations so the walk works against whatever kernel is running. The container
-id is copied out at the moment the syscall happens, so the attribution survives
-even if the process dies an instant later.
-
-**2. Only events that already look interesting cross into userspace.**
-
-Each probe decides, in the kernel, whether an event is worth reporting before it
-writes anything to the ring buffer. Nothing is sent up to userspace just to be
-filtered out there. That single rule is the reason the overhead stays small
-enough to be worth measuring.
-
-**3. Telling a real escape apart from container startup is the hard part.**
-
-A container runtime runs the same syscalls an escape does while it is starting a
-container. A single `docker run` performs about twenty mounts plus `unshare` and
-`setns`, all from inside the container's namespaces, so they look identical to a
-breakout.
-
-The filter that separates the two keys on a real event, the entrypoint `execve`
-that marks the end of container setup, rather than on a process name, which an
-attacker can set to anything. Before that `execve`, runtime activity is treated
-as setup; after it, the container is live and nothing in it is suppressed again.
-On the committed run this dropped 516 startup events and let every real escape
-through. The full story, including the gap that remains, is in
-[`FINDINGS.md`](FINDINGS.md).
-
-**4. Detection latency is measured against a single clock.**
-
-The kernel timestamps each event with `bpf_ktime_get_ns`. The agent stamps the
-arrival time with the same clock, `CLOCK_MONOTONIC`, the instant it pulls the
-event off the ring buffer and before any enrichment runs. The gap between the two
-stamps is the syscall-to-userspace latency.
-
-Reading and processing run on separate goroutines, so a slow container-runtime
-lookup on one event cannot inflate the measured latency of the next. An earlier
-version compared the kernel clock against wall-clock time and reported 37
-milliseconds for everything, which turned out to be the offset between two
-different clocks, not any work the agent was doing.
+- **The kernel tags each event with its container.** Looking it up later in
+  `/proc` fails when the escape process exits fast, so the probe reads the
+  container id from the cgroup path right when the syscall happens.
+- **Filtering happens in the kernel.** Only events that already look suspicious
+  get sent to userspace, which keeps the overhead low.
+- **Startup noise was the hardest part.** A single `docker run` does about 20
+  mounts plus `unshare` and `setns`, which look exactly like an escape. I treat
+  everything before the container's first real `execve` as setup and everything
+  after as live. That dropped 516 startup events and still caught every escape.
+  More in [FINDINGS.md](FINDINGS.md).
+- **Latency uses one clock.** The kernel and the agent both timestamp with
+  `CLOCK_MONOTONIC`. My first version mixed two clocks and showed 37 ms for
+  everything, which turned out to be just the offset between them.
 
 ## Overhead
 
-Measured with a CPU-bound `openat` microbenchmark. HTTP throughput was useless
-here: the shared VM swings more run-to-run than the agent costs, enough that one
-sample showed it making the workload faster. The paired off-on loop cancels that.
-
-- The `openat` tracepoint plus the `security_file_open` kprobe add about **495 ns
-  to each hooked `openat`**. That's the worst case, since `openat` is hooked
-  globally for the runC detection and this test does nothing but open files.
-- Under a real file-serving HTTP load the agent held at **0.61% CPU**.
-
-So: watch the file-open probes on an open-heavy service, the rest are cheap.
+- About 495 ns added per `openat` in the worst case (a benchmark that only opens files)
+- 0.61% CPU under a real file-serving HTTP load
 
 ## Known limitations
 
-This is the part that gets asked about, so it is grouped by what each limitation
-means for you: gaps an attacker could use, things the tool does not try to do,
-and constraints of how it runs.
-
-### Gaps an attacker could exploit
-
-- **A runtime socket reached through a symlink slips past EW-002.** The Docker
-  socket probe matches on the path a process passes to `connect`. Point a symlink
-  with a harmless name at `docker.sock`, connect to the symlink, and the path no
-  longer matches a known socket name, so no alert fires. Closing this means
-  resolving the socket to its real inode, which the probe does not do yet. The
-  adversary pass demonstrates the miss.
-- **An escape paced slowly slips past correlation.** The window that links
-  multi-step escapes is fixed at 5 seconds. A `setns` followed 8 seconds later by
-  an `execve` is never joined into a chain. The individual steps still alert, so
-  this lowers the severity of the report rather than blinding it. Also shown in
-  the adversary pass.
-
-### Things it does not try to do
-
-- **Detection only, no prevention.** It watches and alerts. It does not deny a
-  syscall or kill a process. Blocking would need an LSM BPF hook with a deny path,
-  and the kernel this was built on does not list `bpf` among its active LSM
-  modules, so that mode could not be built here. It is left out rather than
-  stubbed to look present.
-- **VM-isolated runtimes are out of scope.** gVisor, Kata, and Firecracker
-  intercept syscalls before the host kernel ever sees them, so a host-side probe
-  watches the sandbox, not the workload inside it. Those runtimes have a different
-  escape surface that this tool does not cover.
-- **The agent itself is a single point of failure.** It runs privileged and is
-  not hardened. An attacker who manages to kill the agent stops the detection.
-
-### How it runs
-
-- **The capability probe (EW-007) has real false positives.** It raised 2 on the
-  benign baseline. The kernel checks capabilities constantly during normal work,
-  so a `cap_capable` probe will occasionally fire on legitimate activity. That is
-  why EW-007 is medium severity and is the first detection a real deployment would
-  tune down.
-- **Deep file paths are reconstructed only partway.** The eBPF verifier does not
-  allow unbounded loops, so the walk that rebuilds a file's path from its dentry
-  chain is unrolled to a fixed depth. A path deeper than that limit comes out
-  truncated.
-- **It depends on the kernel version.** Tested on Linux 6.10.14 aarch64 with BTF
-  present. The probes use stable tracepoints and kprobes on `security_*` hooks,
-  but the CO-RE field reads depend on struct layouts that BTF resolves when the
-  program loads. An untested kernel can attach cleanly and still need its fields
-  checked.
+- It detects, it doesn't block. Blocking needs LSM BPF, which my test kernel didn't have enabled.
+- A symlink pointing at `docker.sock` gets past the socket rule, since it matches the path, not the inode.
+- Escape steps more than 5 seconds apart don't get linked into a chain (each step still alerts on its own).
+- The capability rule (EW-007) is noisy: 2 false positives on normal activity.
+- gVisor, Kata and Firecracker aren't covered.
+- Very deep file paths get cut off because eBPF limits loops.
+- The agent runs privileged and isn't hardened, so killing it stops detection.
+- Only tested on Linux 6.10 (aarch64).
 
 ## Layout
 
@@ -223,16 +135,13 @@ docs/           SPEC, ARCHITECTURE, report.html, hero.png, detect.gif
 tests/          notes; the unit tests live next to the code they cover
 ```
 
-## Where to read more
+## Read more
 
-- [`docs/SPEC.md`](docs/SPEC.md), what it does, the locked event schema, the non-goals
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), the design arguments, including why Go over Rust
-- [`FINDINGS.md`](FINDINGS.md), what this run found, the false positive story, the adversary misses, and the verifier lessons
+- [docs/SPEC.md](docs/SPEC.md): what it does and the event schema
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): design choices, like why Go over Rust
+- [FINDINGS.md](FINDINGS.md): results, false positives, and the misses
 
-## A note on the AI
+## About the AI
 
-AI helped write the eBPF C and the Go, which is a fair use of it: eBPF is
-genuinely hard, and the verifier rejects programs for reasons that take a while
-to spot, so pasting it a rejection and getting a fix back saves real time.
-Nothing in the detection path calls a model. The point of the project is that it
-works at the kernel boundary, which isn't something you can fake.
+I used AI to help write the eBPF C and the Go, mostly to get past verifier
+errors. Nothing in the detection path calls a model.
