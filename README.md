@@ -18,50 +18,43 @@ Go code.
 
 ## Quick start
 
-The report and the hero regenerate from the committed results without a kernel:
+You don't need a kernel to run the tests or rebuild the report:
 
 ```
 python3 -m venv .venv && . .venv/bin/activate
 pip install playwright pillow
-make test            # unit tests for rules, correlation, enrichment; no kernel needed
-make report          # rebuild docs/report.html from data/results.json
+make test
+make report
 ```
 
-A full detection run needs Docker and a real Linux kernel (Docker Desktop
-provides one on macOS; CI runs it natively):
+For a full run you need Docker and a real Linux kernel (Docker Desktop works on Mac):
 
 ```
-make bpf             # compile the CO-RE eBPF object (uses a pinned clang container)
-make build           # build the agent, the trigger helper, and the benchmark
-make run             # agent up, benign baseline, every escape, adversary pass -> data/results.json
-make bench-run       # attach the overhead numbers to data/results.json
-make hero            # results.json -> the console-screenshot hero at docs/hero.png
+make bpf         # compile the eBPF code
+make build       # build the agent and the test tools
+make run         # run a normal workload, then every escape, and save the results
+make bench-run   # measure the overhead
+make hero        # regenerate the screenshot
 ```
-
-`make run` stands up the agent against the host kernel, runs a benign baseline
-followed by one phase per escape technique and a set of adversary variants, then
-tears everything down. It asserts the kernel dropped zero ring-buffer events and
-records it if it did not.
 
 ## What it detects
 
-Eight real escape primitives. Each is a probe plus a rule, and each has a
-reproducible trigger in `demos/` and a measured false positive count against a
-benign baseline.
+8 escape techniques. Each one has a script in `demos/` that triggers it, so you
+can reproduce every result.
 
-| Technique | Probe | How it is caught |
-|-----------|-------|------------------|
-| runC `/proc/self/exe` overwrite | `openat` tracepoint | write-open of `/proc/*/exe`, matched at syscall entry |
-| Docker socket abuse | `connect` tracepoint | connect to a runtime socket from inside a container |
-| cgroup `release_agent` escape | `security_file_open` kprobe | write-open of `release_agent`, `core_pattern`, `modprobe`, `uevent_helper` |
-| namespace breakout | `setns` tracepoint | namespace switch from a container |
-| host filesystem mount | `mount` + `move_mount` | mount from inside a container |
-| cross-container ptrace | `ptrace` tracepoint | write-class ptrace request |
-| capability anomaly | `cap_capable` kprobe | dangerous capability used in a non-privileged container |
-| namespace creation | `unshare` tracepoint | new namespace from a container |
+| Technique | Hook | Fires when |
+|-----------|------|------------|
+| runC `/proc/self/exe` overwrite | `openat` | something opens `/proc/*/exe` to write to it |
+| Docker socket abuse | `connect` | a container connects to the Docker socket |
+| cgroup `release_agent` escape | `security_file_open` | a container writes to `release_agent`, `core_pattern`, `modprobe` or `uevent_helper` |
+| Namespace breakout | `setns` | a container switches namespaces |
+| Host filesystem mount | `mount`, `move_mount` | a container mounts something |
+| Cross-container ptrace | `ptrace` | a container tries to write into another process |
+| Capability abuse | `cap_capable` | a normal container uses a dangerous capability |
+| Namespace creation | `unshare` | a container creates a new namespace |
 
-Plus a small correlation engine that raises severity when steps form a chain, for
-example a `setns` immediately followed by an `execve`.
+It also raises the severity when steps happen together, like a `setns` right
+before an `execve`.
 
 ## How it works
 
@@ -87,19 +80,21 @@ example a `setns` immediately followed by an `execve`.
   └────────────────────────────────────────────────────────────────┘
 ```
 
-- **The kernel tags each event with its container.** Looking it up later in
-  `/proc` fails when the escape process exits fast, so the probe reads the
-  container id from the cgroup path right when the syscall happens.
-- **Filtering happens in the kernel.** Only events that already look suspicious
-  get sent to userspace, which keeps the overhead low.
-- **Startup noise was the hardest part.** A single `docker run` does about 20
-  mounts plus `unshare` and `setns`, which look exactly like an escape. I treat
-  everything before the container's first real `execve` as setup and everything
-  after as live. That dropped 516 startup events and still caught every escape.
-  More in [FINDINGS.md](FINDINGS.md).
-- **Latency uses one clock.** The kernel and the agent both timestamp with
-  `CLOCK_MONOTONIC`. My first version mixed two clocks and showed 37 ms for
-  everything, which turned out to be just the offset between them.
+Each event gets tagged with its container inside the kernel. If you look it up
+afterward in `/proc`, the process might already be gone.
+
+Filtering happens in the kernel too, so only suspicious stuff gets sent up to
+the agent. That's what keeps it cheap.
+
+The hardest part was startup noise. `docker run` does about 20 mounts plus
+`unshare` and `setns`, which look just like an escape. So I ignore everything
+before the container's first real `execve` and watch everything after it. That
+filtered out 516 startup events without missing a single escape. More in
+[FINDINGS.md](FINDINGS.md).
+
+For latency, the kernel and the agent use the same clock. My first version used
+two different clocks and every alert showed 37 ms, which was just the gap
+between the clocks.
 
 ## Overhead
 
