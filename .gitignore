@@ -1,0 +1,26 @@
+# Compiled agent and helper binaries. Rebuilt with `make build`.
+/build/escapewatch
+/build/trigger
+/build/bench
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Run scratch
+/data/phase.txt
+/data/*.tmp
+/data/overhead.json
+
+# macOS
+.DS_Store
+
+# NOTE: these are intentionally committed and must not be ignored:
+#   agent/loader/objs/escapewatch.bpf.o   embedded into the agent via go:embed
+#   bpf/vmlinux.h                         needed to recompile the BPF object
+#   build/Dockerfile.bpf                  the pinned clang toolchain
+#   data/results.json                     the committed real run
+#   docs/hero.png, docs/detect.gif        generated visuals
+PROJECT-05-escapewatch.md
+/docs/hero.term.html

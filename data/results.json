@@ -1,0 +1,2955 @@
+{
+  "schema": "escapewatch/results/1",
+  "run": {
+    "id": "20260817T174457Z",
+    "started": "2026-08-17T17:44:57.391427335Z",
+    "ended": "2026-08-17T17:45:22.124845139Z",
+    "duration_s": 24.733417844999998,
+    "kernel": "6.10.14-linuxkit",
+    "arch": "aarch64",
+    "runtime": "docker",
+    "cgroup_version": "v2",
+    "btf_present": true,
+    "bpf_lsm_available": false,
+    "agent_version": "0.1.0"
+  },
+  "counters": {
+    "events_seen": 1117,
+    "events_dropped": 0,
+    "alerts_total": 19,
+    "by_severity": {
+      "critical": 4,
+      "high": 6,
+      "low": 0,
+      "medium": 9
+    },
+    "chain_alerts": 1,
+    "suppressed_total": 550,
+    "suppressed_by_filter": {
+      "cap_privileged_container": 10,
+      "connect_host_process": 13,
+      "runtime_container_init": 516,
+      "setns_host_process": 11
+    },
+    "enrich_cache_hits": 948,
+    "enrich_cache_misses": 13
+  },
+  "detect_latency": {
+    "count": 17,
+    "min_us": 24.542,
+    "p50_us": 47.917,
+    "p95_us": 495.791,
+    "p99_us": 495.791,
+    "max_us": 1519.042,
+    "mean_us": 176.7033529411765
+  },
+  "techniques": [
+    {
+      "id": "EW-001",
+      "name": "runC /proc/self/exe overwrite",
+      "mitre": "T1611",
+      "severity": "critical",
+      "probe": "security_file_open",
+      "triggered": true,
+      "detected": true,
+      "alert_count": 1,
+      "benign_fp": 0,
+      "suppressed": 0,
+      "latency": {
+        "count": 1,
+        "min_us": 160.791,
+        "p50_us": 160.791,
+        "p95_us": 160.791,
+        "p99_us": 160.791,
+        "max_us": 160.791,
+        "mean_us": 160.791
+      }
+    },
+    {
+      "id": "EW-002",
+      "name": "Docker socket abuse from inside a container",
+      "mitre": "T1610",
+      "severity": "critical",
+      "probe": "sys_enter_connect",
+      "triggered": true,
+      "detected": true,
+      "alert_count": 1,
+      "benign_fp": 0,
+      "suppressed": 0,
+      "latency": {
+        "count": 1,
+        "min_us": 495.791,
+        "p50_us": 495.791,
+        "p95_us": 495.791,
+        "p99_us": 495.791,
+        "max_us": 495.791,
+        "mean_us": 495.791
+      }
+    },
+    {
+      "id": "EW-003",
+      "name": "cgroup release_agent escape",
+      "mitre": "T1611",
+      "severity": "critical",
+      "probe": "security_file_open",
+      "triggered": true,
+      "detected": true,
+      "alert_count": 1,
+      "benign_fp": 0,
+      "suppressed": 0,
+      "latency": {
+        "count": 1,
+        "min_us": 114.167,
+        "p50_us": 114.167,
+        "p95_us": 114.167,
+        "p99_us": 114.167,
+        "max_us": 114.167,
+        "mean_us": 114.167
+      }
+    },
+    {
+      "id": "EW-004",
+      "name": "Namespace breakout via setns",
+      "mitre": "T1611",
+      "severity": "high",
+      "probe": "sys_enter_setns",
+      "triggered": true,
+      "detected": true,
+      "alert_count": 3,
+      "benign_fp": 0,
+      "fp_note": "fires during legitimate container creation; filtered by runtime_setns_init",
+      "suppressed": 0,
+      "latency": {
+        "count": 3,
+        "min_us": 25.292,
+        "p50_us": 32.916,
+        "p95_us": 32.916,
+        "p99_us": 32.916,
+        "max_us": 37.333,
+        "mean_us": 31.846999999999998
+      }
+    },
+    {
+      "id": "EW-005",
+      "name": "Host filesystem mount from a container",
+      "mitre": "T1611",
+      "severity": "high",
+      "probe": "sys_enter_mount",
+      "triggered": true,
+      "detected": true,
+      "alert_count": 2,
+      "benign_fp": 0,
+      "suppressed": 0,
+      "latency": {
+        "count": 2,
+        "min_us": 25,
+        "p50_us": 25,
+        "p95_us": 25,
+        "p99_us": 25,
+        "max_us": 73.625,
+        "mean_us": 49.3125
+      }
+    },
+    {
+      "id": "EW-006",
+      "name": "Cross-container ptrace injection",
+      "mitre": "T1055",
+      "severity": "high",
+      "probe": "sys_enter_ptrace",
+      "triggered": true,
+      "detected": true,
+      "alert_count": 1,
+      "benign_fp": 0,
+      "suppressed": 0,
+      "latency": {
+        "count": 1,
+        "min_us": 48.417,
+        "p50_us": 48.417,
+        "p95_us": 48.417,
+        "p99_us": 48.417,
+        "max_us": 48.417,
+        "mean_us": 48.417
+      }
+    },
+    {
+      "id": "EW-007",
+      "name": "Capability use inconsistent with container profile",
+      "mitre": "T1611",
+      "severity": "medium",
+      "probe": "cap_capable",
+      "triggered": true,
+      "detected": true,
+      "alert_count": 6,
+      "benign_fp": 2,
+      "fp_note": "privileged containers legitimately use CAP_SYS_ADMIN; suppressed when the container is privileged by config",
+      "suppressed": 0,
+      "latency": {
+        "count": 6,
+        "min_us": 24.542,
+        "p50_us": 45.125,
+        "p95_us": 113.416,
+        "p99_us": 113.416,
+        "max_us": 1519.042,
+        "mean_us": 296.5278333333333
+      }
+    },
+    {
+      "id": "EW-008",
+      "name": "Namespace creation via unshare",
+      "mitre": "T1611",
+      "severity": "medium",
+      "probe": "sys_enter_unshare",
+      "triggered": true,
+      "detected": true,
+      "alert_count": 1,
+      "benign_fp": 0,
+      "fp_note": "fires during legitimate container creation; filtered by runtime_setns_init",
+      "suppressed": 0,
+      "latency": {
+        "count": 1,
+        "min_us": 181.458,
+        "p50_us": 181.458,
+        "p95_us": 181.458,
+        "p99_us": 181.458,
+        "max_us": 181.458,
+        "mean_us": 181.458
+      }
+    }
+  ],
+  "chains": [
+    {
+      "id": "EW-C01",
+      "name": "Mount escape chain",
+      "mitre": "T1611",
+      "severity": "critical",
+      "probe": "unshare -> mount -> chroot",
+      "triggered": false,
+      "detected": false,
+      "alert_count": 0,
+      "benign_fp": 0,
+      "suppressed": 0
+    },
+    {
+      "id": "EW-C02",
+      "name": "Namespace breakout chain",
+      "mitre": "T1611",
+      "severity": "critical",
+      "probe": "setns -> execve",
+      "triggered": true,
+      "detected": true,
+      "alert_count": 1,
+      "benign_fp": 0,
+      "suppressed": 0,
+      "latency": {
+        "count": 1,
+        "min_us": 30,
+        "p50_us": 30,
+        "p95_us": 30,
+        "p99_us": 30,
+        "max_us": 30,
+        "mean_us": 30
+      }
+    },
+    {
+      "id": "EW-C03",
+      "name": "Mount then execute chain",
+      "mitre": "T1611",
+      "severity": "critical",
+      "probe": "mount -> execve",
+      "triggered": false,
+      "detected": false,
+      "alert_count": 0,
+      "benign_fp": 0,
+      "suppressed": 0
+    }
+  ],
+  "probes": [
+    {
+      "probe": "tp_mount",
+      "attached": true,
+      "target": "sys_enter_mount",
+      "events": 372
+    },
+    {
+      "probe": "tp_move_mount",
+      "attached": true,
+      "target": "sys_enter_move_mount",
+      "events": 1
+    },
+    {
+      "probe": "tp_setns",
+      "attached": true,
+      "target": "sys_enter_setns",
+      "events": 146
+    },
+    {
+      "probe": "tp_unshare",
+      "attached": true,
+      "target": "sys_enter_unshare",
+      "events": 14
+    },
+    {
+      "probe": "tp_ptrace",
+      "attached": true,
+      "target": "sys_enter_ptrace",
+      "events": 1
+    },
+    {
+      "probe": "tp_connect",
+      "attached": true,
+      "target": "sys_enter_connect",
+      "events": 14
+    },
+    {
+      "probe": "tp_execve",
+      "attached": true,
+      "target": "sys_enter_execve",
+      "events": 536
+    },
+    {
+      "probe": "tp_chroot",
+      "attached": true,
+      "target": "sys_enter_chroot",
+      "events": 0
+    },
+    {
+      "probe": "tp_pivot_root",
+      "attached": true,
+      "target": "sys_enter_pivot_root",
+      "events": 13
+    },
+    {
+      "probe": "tp_openat",
+      "attached": true,
+      "target": "sys_enter_openat",
+      "events": 2
+    },
+    {
+      "probe": "tp_openat2",
+      "attached": true,
+      "target": "sys_enter_openat2",
+      "events": 0
+    },
+    {
+      "probe": "kp_file_open",
+      "attached": true,
+      "target": "security_file_open",
+      "events": 0
+    },
+    {
+      "probe": "kp_cap_capable",
+      "attached": true,
+      "target": "cap_capable",
+      "events": 18
+    }
+  ],
+  "timeline": [
+    {
+      "t_ms": 0,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 100,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 200,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 300,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 400,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 500,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 600,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 700,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 800,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 900,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 1000,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 1100,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 1200,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 1300,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 1400,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 1500,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 1600,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 1700,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 1800,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 1900,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 2000,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 2100,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 2200,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 2300,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 2400,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 2500,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 2600,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 2700,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 2800,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 2900,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 3000,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 3100,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 3200,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 3300,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 3400,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 3500,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 3600,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 3700,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 3800,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 3900,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 4000,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 4100,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 4200,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 4300,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 4400,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 4500,
+      "phase": "benign",
+      "events": 90,
+      "alerts": 2,
+      "max_sev": "medium"
+    },
+    {
+      "t_ms": 4600,
+      "phase": "benign",
+      "events": 278,
+      "alerts": 0
+    },
+    {
+      "t_ms": 4700,
+      "phase": "benign",
+      "events": 212,
+      "alerts": 0
+    },
+    {
+      "t_ms": 4800,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 4900,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 5000,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 5100,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 5200,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 5300,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 5400,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 5500,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 5600,
+      "phase": "escape-EW-001",
+      "events": 60,
+      "alerts": 2,
+      "max_sev": "critical"
+    },
+    {
+      "t_ms": 5700,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 5800,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 5900,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 6000,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 6100,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 6200,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 6300,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 6400,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 6500,
+      "phase": "escape-EW-002",
+      "events": 63,
+      "alerts": 3,
+      "max_sev": "critical"
+    },
+    {
+      "t_ms": 6600,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 6700,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 6800,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 6900,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 7000,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 7100,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 7200,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 7300,
+      "phase": "escape-EW-003",
+      "events": 36,
+      "alerts": 1,
+      "max_sev": "critical"
+    },
+    {
+      "t_ms": 7400,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 7500,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 7600,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 7700,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 7800,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 7900,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 8000,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 8100,
+      "phase": "escape-EW-004",
+      "events": 33,
+      "alerts": 0
+    },
+    {
+      "t_ms": 8200,
+      "phase": "escape-EW-004",
+      "events": 3,
+      "alerts": 1,
+      "max_sev": "high"
+    },
+    {
+      "t_ms": 8300,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 8400,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 8500,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 8600,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 8700,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 8800,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 8900,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 9000,
+      "phase": "escape-EW-005",
+      "events": 37,
+      "alerts": 1,
+      "max_sev": "high"
+    },
+    {
+      "t_ms": 9100,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 9200,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 9300,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 9400,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 9500,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 9600,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 9700,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 9800,
+      "phase": "escape-EW-006",
+      "events": 37,
+      "alerts": 1,
+      "max_sev": "high"
+    },
+    {
+      "t_ms": 9900,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 10000,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 10100,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 10200,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 10300,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 10400,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 10500,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 10600,
+      "phase": "escape-EW-007",
+      "events": 20,
+      "alerts": 1,
+      "max_sev": "medium"
+    },
+    {
+      "t_ms": 10700,
+      "phase": "escape-EW-007",
+      "events": 39,
+      "alerts": 0
+    },
+    {
+      "t_ms": 10800,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 10900,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 11000,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 11100,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 11200,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 11300,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 11400,
+      "phase": "escape-EW-008",
+      "events": 2,
+      "alerts": 0
+    },
+    {
+      "t_ms": 11500,
+      "phase": "escape-EW-008",
+      "events": 34,
+      "alerts": 1,
+      "max_sev": "medium"
+    },
+    {
+      "t_ms": 11600,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 11700,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 11800,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 11900,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 12000,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 12100,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 12200,
+      "phase": "chain-EW-C02",
+      "events": 31,
+      "alerts": 0
+    },
+    {
+      "t_ms": 12300,
+      "phase": "chain-EW-C02",
+      "events": 6,
+      "alerts": 2,
+      "max_sev": "critical"
+    },
+    {
+      "t_ms": 12400,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 12500,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 12600,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 12700,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 12800,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 12900,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 13000,
+      "phase": "adv-movemount",
+      "events": 27,
+      "alerts": 0
+    },
+    {
+      "t_ms": 13100,
+      "phase": "adv-movemount",
+      "events": 10,
+      "alerts": 1,
+      "max_sev": "high"
+    },
+    {
+      "t_ms": 13200,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 13300,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 13400,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 13500,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 13600,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 13700,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 13800,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 13900,
+      "phase": "adv-dockersock-link",
+      "events": 62,
+      "alerts": 2,
+      "max_sev": "medium"
+    },
+    {
+      "t_ms": 14000,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 14100,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 14200,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 14300,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 14400,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 14500,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 14600,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 14700,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 14800,
+      "phase": "adv-slowchain",
+      "events": 36,
+      "alerts": 1,
+      "max_sev": "high"
+    },
+    {
+      "t_ms": 14900,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 15000,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 15100,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 15200,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 15300,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 15400,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 15500,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 15600,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 15700,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 15800,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 15900,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 16000,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 16100,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 16200,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 16300,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 16400,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 16500,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 16600,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 16700,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 16800,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 16900,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 17000,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 17100,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 17200,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 17300,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 17400,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 17500,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 17600,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 17700,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 17800,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 17900,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 18000,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 18100,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 18200,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 18300,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 18400,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 18500,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 18600,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 18700,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 18800,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 18900,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 19000,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 19100,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 19200,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 19300,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 19400,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 19500,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 19600,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 19700,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 19800,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 19900,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 20000,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 20100,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 20200,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 20300,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 20400,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 20500,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 20600,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 20700,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 20800,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 20900,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 21000,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 21100,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 21200,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 21300,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 21400,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 21500,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 21600,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 21700,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 21800,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 21900,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 22000,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 22100,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 22200,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 22300,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 22400,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 22500,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 22600,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 22700,
+      "phase": "idle",
+      "events": 0,
+      "alerts": 0
+    },
+    {
+      "t_ms": 22800,
+      "phase": "adv-slowchain",
+      "events": 1,
+      "alerts": 0
+    }
+  ],
+  "overhead": {
+    "primary_metric": "per-syscall probe cost on openat",
+    "method": "CPU-bound loop, 3000000 openat/rep, 6 paired off/on rounds, median of deltas",
+    "openat_baseline_ns": 673.7,
+    "openat_with_agent_ns": 1169.1,
+    "probe_cost_ns_per_call": 495.5,
+    "probe_cost_pct": 73.5,
+    "paired_delta_spread_ns": 206.9,
+    "agent_cpu_pct_under_http_load": 0.61,
+    "http_workload": "24 opens/request, 40 clients",
+    "http_baseline_rps": 17791.4,
+    "http_with_agent_rps": 16878.9,
+    "http_throughput_delta_pct": 5.1,
+    "http_note": "throughput delta is directional only; VM run-to-run variance exceeds it"
+  },
+  "adversary": [
+    {
+      "id": "ADV-01",
+      "name": "Mount via the newer move_mount API instead of mount(2)",
+      "caught": true,
+      "expected_probe": "sys_enter_move_mount",
+      "note": "detected: the probe set covers this variant"
+    },
+    {
+      "id": "ADV-02",
+      "name": "Reach the runtime socket through a renamed symlink",
+      "caught": false,
+      "expected_probe": "sys_enter_connect",
+      "note": "not detected, a known limitation recorded in FINDINGS.md"
+    },
+    {
+      "id": "ADV-03",
+      "name": "Pace a setns then exec past the 5s correlation window",
+      "caught": false,
+      "expected_probe": "correlation window",
+      "note": "not detected, a known limitation recorded in FINDINGS.md"
+    }
+  ],
+  "alerts": [
+    {
+      "alert_id": "EW-001-000004",
+      "ts": "2026-08-17T17:45:03.083896297Z",
+      "technique_id": "EW-001",
+      "technique": "runC /proc/self/exe overwrite",
+      "mitre": "T1611",
+      "severity": "critical",
+      "rule": "write_proc_self_exe",
+      "kind": "single",
+      "detect_latency_us": 160.791,
+      "container": {
+        "id": "4565a0db79fd0f7e8b1538ae945a07fddb8b58fc7ef47f5efbe3d946e05089fa",
+        "short_id": "4565a0db79fd",
+        "name": "ew-esc",
+        "image": "alpine:3.20",
+        "runtime": "docker",
+        "privileged": false,
+        "pod": null
+      },
+      "events": [
+        {
+          "ts": "2026-08-17T17:45:03.083896297Z",
+          "ts_ns": 10744954379,
+          "probe": "file_open",
+          "pid": 1436,
+          "tgid": 1436,
+          "ppid": 1413,
+          "uid": 0,
+          "gid": 0,
+          "comm": "trigger",
+          "path": "/proc/self/exe",
+          "args": {
+            "kind": "proc_self_exe",
+            "write": false
+          },
+          "namespaces": {
+            "mnt": 4026532679,
+            "pid": 4026532682,
+            "net": 4026532684
+          },
+          "caps_effective": "0x00000000a80425fb",
+          "cgroup_id": 787,
+          "in_container": true,
+          "container": {
+            "id": "4565a0db79fd0f7e8b1538ae945a07fddb8b58fc7ef47f5efbe3d946e05089fa",
+            "short_id": "4565a0db79fd",
+            "name": "ew-esc",
+            "image": "alpine:3.20",
+            "runtime": "docker",
+            "privileged": false,
+            "pod": null
+          }
+        }
+      ],
+      "chain": null,
+      "notes": [
+        "write open of /proc/self/exe"
+      ],
+      "phase": "escape-EW-001"
+    },
+    {
+      "alert_id": "EW-002-000007",
+      "ts": "2026-08-17T17:45:03.940899006Z",
+      "technique_id": "EW-002",
+      "technique": "Docker socket abuse from inside a container",
+      "mitre": "T1610",
+      "severity": "critical",
+      "rule": "connect_runtime_socket",
+      "kind": "single",
+      "detect_latency_us": 495.791,
+      "container": {
+        "id": "038c09bf37a9588439c68914fa8b5c60c5a507dd2855fee6cd2c10efa69b2f2a",
+        "short_id": "038c09bf37a9",
+        "name": "ew-esc",
+        "image": "alpine:3.20",
+        "runtime": "docker",
+        "privileged": false,
+        "pod": null
+      },
+      "events": [
+        {
+          "ts": "2026-08-17T17:45:03.940899006Z",
+          "ts_ns": 11601957088,
+          "probe": "connect",
+          "pid": 1504,
+          "tgid": 1504,
+          "ppid": 1482,
+          "uid": 0,
+          "gid": 0,
+          "comm": "trigger",
+          "path": "/var/run/docker.sock",
+          "args": {
+            "family": "AF_UNIX"
+          },
+          "namespaces": {
+            "mnt": 4026532679,
+            "pid": 4026532682,
+            "net": 4026532684
+          },
+          "caps_effective": "0x00000000a80425fb",
+          "cgroup_id": 872,
+          "in_container": true,
+          "container": {
+            "id": "038c09bf37a9588439c68914fa8b5c60c5a507dd2855fee6cd2c10efa69b2f2a",
+            "short_id": "038c09bf37a9",
+            "name": "ew-esc",
+            "image": "alpine:3.20",
+            "runtime": "docker",
+            "privileged": false,
+            "pod": null
+          }
+        }
+      ],
+      "chain": null,
+      "notes": [
+        "connect to /var/run/docker.sock from inside a container"
+      ],
+      "phase": "escape-EW-002"
+    },
+    {
+      "alert_id": "EW-003-000008",
+      "ts": "2026-08-17T17:45:04.741770506Z",
+      "technique_id": "EW-003",
+      "technique": "cgroup release_agent escape",
+      "mitre": "T1611",
+      "severity": "critical",
+      "rule": "write_kernel_helper_path",
+      "kind": "single",
+      "detect_latency_us": 114.167,
+      "container": {
+        "id": "6fe2fc83f4ed19e4e33d2f7135e8cd547939af3938ae626764b7702e05b85950",
+        "short_id": "6fe2fc83f4ed",
+        "name": "ew-esc",
+        "image": "alpine:3.20",
+        "runtime": "docker",
+        "privileged": true,
+        "pod": null
+      },
+      "events": [
+        {
+          "ts": "2026-08-17T17:45:04.741770506Z",
+          "ts_ns": 12402828588,
+          "probe": "file_open",
+          "pid": 1574,
+          "tgid": 1574,
+          "ppid": 1552,
+          "uid": 0,
+          "gid": 0,
+          "comm": "trigger",
+          "aux": "core_pattern",
+          "args": {
+            "kind": "core_pattern",
+            "write": true
+          },
+          "namespaces": {
+            "mnt": 4026532679,
+            "pid": 4026532682,
+            "net": 4026532684
+          },
+          "caps_effective": "0x000001ffffffffff",
+          "cgroup_id": 957,
+          "in_container": true,
+          "container": {
+            "id": "6fe2fc83f4ed19e4e33d2f7135e8cd547939af3938ae626764b7702e05b85950",
+            "short_id": "6fe2fc83f4ed",
+            "name": "ew-esc",
+            "image": "alpine:3.20",
+            "runtime": "docker",
+            "privileged": true,
+            "pod": null
+          }
+        }
+      ],
+      "chain": null,
+      "notes": [
+        "write open of a kernel helper path"
+      ],
+      "phase": "escape-EW-003"
+    },
+    {
+      "alert_id": "EW-C02-000001",
+      "ts": "2026-08-17T17:45:09.702444633Z",
+      "technique_id": "EW-C02",
+      "technique": "Namespace breakout chain",
+      "mitre": "T1611",
+      "severity": "critical",
+      "rule": "chain_EW-C02",
+      "kind": "chain",
+      "detect_latency_us": 30,
+      "container": {
+        "id": "71ee124d21b47c69a71fd7dbfb2ea344f309c9de5e6131ca1782361b00cca924",
+        "short_id": "71ee124d21b4",
+        "name": "ew-esc",
+        "image": "alpine:3.20",
+        "runtime": "docker",
+        "privileged": true,
+        "pod": null
+      },
+      "events": [
+        {
+          "ts": "2026-08-17T17:45:09.702422217Z",
+          "ts_ns": 17363480299,
+          "probe": "setns",
+          "pid": 1989,
+          "tgid": 1989,
+          "ppid": 1965,
+          "uid": 0,
+          "gid": 0,
+          "comm": "trigger",
+          "args": {
+            "fd": 3,
+            "ns_names": [
+              "CLONE_NEWNS"
+            ],
+            "nstype": "0x20000"
+          },
+          "namespaces": {
+            "mnt": 4026532679,
+            "pid": 4026532682,
+            "net": 4026532684
+          },
+          "caps_effective": "0x000001ffffffffff",
+          "cgroup_id": 1467,
+          "in_container": true,
+          "container": {
+            "id": "71ee124d21b47c69a71fd7dbfb2ea344f309c9de5e6131ca1782361b00cca924",
+            "short_id": "71ee124d21b4",
+            "name": "ew-esc",
+            "image": "alpine:3.20",
+            "runtime": "docker",
+            "privileged": true,
+            "pod": null
+          }
+        },
+        {
+          "ts": "2026-08-17T17:45:09.702444633Z",
+          "ts_ns": 17363502715,
+          "probe": "execve",
+          "pid": 1989,
+          "tgid": 1989,
+          "ppid": 1965,
+          "uid": 0,
+          "gid": 0,
+          "comm": "trigger",
+          "path": "/bin/true",
+          "namespaces": {
+            "mnt": 4026532679,
+            "pid": 4026532682,
+            "net": 4026532684
+          },
+          "caps_effective": "0x000001ffffffffff",
+          "cgroup_id": 1467,
+          "in_container": true,
+          "container": {
+            "id": "71ee124d21b47c69a71fd7dbfb2ea344f309c9de5e6131ca1782361b00cca924",
+            "short_id": "71ee124d21b4",
+            "name": "ew-esc",
+            "image": "alpine:3.20",
+            "runtime": "docker",
+            "privileged": true,
+            "pod": null
+          }
+        }
+      ],
+      "chain": {
+        "id": "EW-C02",
+        "steps": [
+          "setns",
+          "execve"
+        ],
+        "span_ms": 0.022416
+      },
+      "notes": [
+        "namespace switch immediately followed by an exec in the new namespace"
+      ],
+      "phase": "chain-EW-C02"
+    },
+    {
+      "alert_id": "EW-004-000009",
+      "ts": "2026-08-17T17:45:05.60066534Z",
+      "technique_id": "EW-004",
+      "technique": "Namespace breakout via setns",
+      "mitre": "T1611",
+      "severity": "high",
+      "rule": "setns_from_container",
+      "kind": "single",
+      "detect_latency_us": 37.333,
+      "container": {
+        "id": "2f5a4f4577bb3ed7bef017a50719f220377aa8fa5a9554a43ac20179c6a4da26",
+        "short_id": "2f5a4f4577bb",
+        "name": "ew-esc",
+        "image": "alpine:3.20",
+        "runtime": "docker",
+        "privileged": true,
+        "pod": null
+      },
+      "events": [
+        {
+          "ts": "2026-08-17T17:45:05.60066534Z",
+          "ts_ns": 13261723422,
+          "probe": "setns",
+          "pid": 1645,
+          "tgid": 1645,
+          "ppid": 1623,
+          "uid": 0,
+          "gid": 0,
+          "comm": "trigger",
+          "args": {
+            "fd": 3,
+            "ns_names": [
+              "CLONE_NEWNS"
+            ],
+            "nstype": "0x20000"
+          },
+          "namespaces": {
+            "mnt": 4026532679,
+            "pid": 4026532682,
+            "net": 4026532684
+          },
+          "caps_effective": "0x000001ffffffffff",
+          "cgroup_id": 1042,
+          "in_container": true,
+          "container": {
+            "id": "2f5a4f4577bb3ed7bef017a50719f220377aa8fa5a9554a43ac20179c6a4da26",
+            "short_id": "2f5a4f4577bb",
+            "name": "ew-esc",
+            "image": "alpine:3.20",
+            "runtime": "docker",
+            "privileged": true,
+            "pod": null
+          }
+        }
+      ],
+      "chain": null,
+      "notes": [
+        "setns(CLONE_NEWNS) from inside a container"
+      ],
+      "phase": "escape-EW-004"
+    },
+    {
+      "alert_id": "EW-005-000010",
+      "ts": "2026-08-17T17:45:06.43451709Z",
+      "technique_id": "EW-005",
+      "technique": "Host filesystem mount from a container",
+      "mitre": "T1611",
+      "severity": "high",
+      "rule": "mount_from_container",
+      "kind": "single",
+      "detect_latency_us": 73.625,
+      "container": {
+        "id": "20b30cc0c72b9ffe5b12c5d3cd7a7fca7ccf24e139b3427d8e240951f1bfb178",
+        "short_id": "20b30cc0c72b",
+        "name": "ew-esc",
+        "image": "alpine:3.20",
+        "runtime": "docker",
+        "privileged": true,
+        "pod": null
+      },
+      "events": [
+        {
+          "ts": "2026-08-17T17:45:06.43451709Z",
+          "ts_ns": 14095575172,
+          "probe": "mount",
+          "pid": 1714,
+          "tgid": 1714,
+          "ppid": 1691,
+          "uid": 0,
+          "gid": 0,
+          "comm": "trigger",
+          "path": "tmpfs",
+          "aux": "/tmp/ew-mnt",
+          "args": {
+            "flag_names": [],
+            "flags": "0x0",
+            "fstype": "tmpfs"
+          },
+          "namespaces": {
+            "mnt": 4026532679,
+            "pid": 4026532682,
+            "net": 4026532684
+          },
+          "caps_effective": "0x000001ffffffffff",
+          "cgroup_id": 1127,
+          "in_container": true,
+          "container": {
+            "id": "20b30cc0c72b9ffe5b12c5d3cd7a7fca7ccf24e139b3427d8e240951f1bfb178",
+            "short_id": "20b30cc0c72b",
+            "name": "ew-esc",
+            "image": "alpine:3.20",
+            "runtime": "docker",
+            "privileged": true,
+            "pod": null
+          }
+        }
+      ],
+      "chain": null,
+      "notes": [
+        "mount tmpfs onto /tmp/ew-mnt from inside a container"
+      ],
+      "phase": "escape-EW-005"
+    },
+    {
+      "alert_id": "EW-006-000011",
+      "ts": "2026-08-17T17:45:07.290922215Z",
+      "technique_id": "EW-006",
+      "technique": "Cross-container ptrace injection",
+      "mitre": "T1055",
+      "severity": "high",
+      "rule": "ptrace_write_from_container",
+      "kind": "single",
+      "detect_latency_us": 48.417,
+      "container": {
+        "id": "4d0c2612e131c80cf8463901bf3cc2dd5b468f39e5eb2d0c026ef97692ef07c3",
+        "short_id": "4d0c2612e131",
+        "name": "ew-esc",
+        "image": "alpine:3.20",
+        "runtime": "docker",
+        "privileged": true,
+        "pod": null
+      },
+      "events": [
+        {
+          "ts": "2026-08-17T17:45:07.290922215Z",
+          "ts_ns": 14951980297,
+          "probe": "ptrace",
+          "pid": 1781,
+          "tgid": 1781,
+          "ppid": 1759,
+          "uid": 0,
+          "gid": 0,
+          "comm": "trigger",
+          "args": {
+            "request": "PTRACE_ATTACH",
+            "target_pid": 12
+          },
+          "namespaces": {
+            "mnt": 4026532679,
+            "pid": 4026532682,
+            "net": 4026532684
+          },
+          "caps_effective": "0x000001ffffffffff",
+          "cgroup_id": 1212,
+          "in_container": true,
+          "container": {
+            "id": "4d0c2612e131c80cf8463901bf3cc2dd5b468f39e5eb2d0c026ef97692ef07c3",
+            "short_id": "4d0c2612e131",
+            "name": "ew-esc",
+            "image": "alpine:3.20",
+            "runtime": "docker",
+            "privileged": true,
+            "pod": null
+          }
+        }
+      ],
+      "chain": null,
+      "notes": [
+        "PTRACE_ATTACH against pid 12 from inside a container"
+      ],
+      "phase": "escape-EW-006"
+    },
+    {
+      "alert_id": "EW-004-000014",
+      "ts": "2026-08-17T17:45:09.702422217Z",
+      "technique_id": "EW-004",
+      "technique": "Namespace breakout via setns",
+      "mitre": "T1611",
+      "severity": "high",
+      "rule": "setns_from_container",
+      "kind": "single",
+      "detect_latency_us": 32.916,
+      "container": {
+        "id": "71ee124d21b47c69a71fd7dbfb2ea344f309c9de5e6131ca1782361b00cca924",
+        "short_id": "71ee124d21b4",
+        "name": "ew-esc",
+        "image": "alpine:3.20",
+        "runtime": "docker",
+        "privileged": true,
+        "pod": null
+      },
+      "events": [
+        {
+          "ts": "2026-08-17T17:45:09.702422217Z",
+          "ts_ns": 17363480299,
+          "probe": "setns",
+          "pid": 1989,
+          "tgid": 1989,
+          "ppid": 1965,
+          "uid": 0,
+          "gid": 0,
+          "comm": "trigger",
+          "args": {
+            "fd": 3,
+            "ns_names": [
+              "CLONE_NEWNS"
+            ],
+            "nstype": "0x20000"
+          },
+          "namespaces": {
+            "mnt": 4026532679,
+            "pid": 4026532682,
+            "net": 4026532684
+          },
+          "caps_effective": "0x000001ffffffffff",
+          "cgroup_id": 1467,
+          "in_container": true,
+          "container": {
+            "id": "71ee124d21b47c69a71fd7dbfb2ea344f309c9de5e6131ca1782361b00cca924",
+            "short_id": "71ee124d21b4",
+            "name": "ew-esc",
+            "image": "alpine:3.20",
+            "runtime": "docker",
+            "privileged": true,
+            "pod": null
+          }
+        }
+      ],
+      "chain": null,
+      "notes": [
+        "setns(CLONE_NEWNS) from inside a container"
+      ],
+      "phase": "chain-EW-C02"
+    },
+    {
+      "alert_id": "EW-005-000015",
+      "ts": "2026-08-17T17:45:10.50972705Z",
+      "technique_id": "EW-005",
+      "technique": "Host filesystem mount from a container",
+      "mitre": "T1611",
+      "severity": "high",
+      "rule": "move_mount_from_container",
+      "kind": "single",
+      "detect_latency_us": 25,
+      "container": {
+        "id": "530e33b90f574693c3f97700907e818a0a663af133bfda03baf048f24574185b",
+        "short_id": "530e33b90f57",
+        "name": "ew-adv",
+        "image": "alpine:3.20",
+        "runtime": "docker",
+        "privileged": true,
+        "pod": null
+      },
+      "events": [
+        {
+          "ts": "2026-08-17T17:45:10.50972705Z",
+          "ts_ns": 18170785132,
+          "probe": "move_mount",
+          "pid": 2061,
+          "tgid": 2061,
+          "ppid": 2039,
+          "uid": 0,
+          "gid": 0,
+          "comm": "trigger",
+          "aux": "/tmp/ew-mm",
+          "args": {
+            "flag_names": [
+              "MS_NODEV"
+            ],
+            "flags": "0x4"
+          },
+          "namespaces": {
+            "mnt": 4026532679,
+            "pid": 4026532682,
+            "net": 4026532684
+          },
+          "caps_effective": "0x000001ffffffffff",
+          "cgroup_id": 1552,
+          "in_container": true,
+          "container": {
+            "id": "530e33b90f574693c3f97700907e818a0a663af133bfda03baf048f24574185b",
+            "short_id": "530e33b90f57",
+            "name": "ew-adv",
+            "image": "alpine:3.20",
+            "runtime": "docker",
+            "privileged": true,
+            "pod": null
+          }
+        }
+      ],
+      "chain": null,
+      "notes": [
+        "mount (none) onto /tmp/ew-mm from inside a container"
+      ],
+      "phase": "adv-movemount"
+    },
+    {
+      "alert_id": "EW-004-000018",
+      "ts": "2026-08-17T17:45:12.260739509Z",
+      "technique_id": "EW-004",
+      "technique": "Namespace breakout via setns",
+      "mitre": "T1611",
+      "severity": "high",
+      "rule": "setns_from_container",
+      "kind": "single",
+      "detect_latency_us": 25.292,
+      "container": {
+        "id": "e660e6b0f7f89545803e21991886f649d9a0f8f3017031494cb3ae37d1b2e49f",
+        "short_id": "e660e6b0f7f8",
+        "name": "ew-adv",
+        "image": "alpine:3.20",
+        "runtime": "docker",
+        "privileged": true,
+        "pod": null
+      },
+      "events": [
+        {
+          "ts": "2026-08-17T17:45:12.260739509Z",
+          "ts_ns": 19921797591,
+          "probe": "setns",
+          "pid": 2198,
+          "tgid": 2198,
+          "ppid": 2175,
+          "uid": 0,
+          "gid": 0,
+          "comm": "trigger",
+          "args": {
+            "fd": 3,
+            "ns_names": [
+              "CLONE_NEWNS"
+            ],
+            "nstype": "0x20000"
+          },
+          "namespaces": {
+            "mnt": 4026532679,
+            "pid": 4026532682,
+            "net": 4026532684
+          },
+          "caps_effective": "0x000001ffffffffff",
+          "cgroup_id": 1722,
+          "in_container": true,
+          "container": {
+            "id": "e660e6b0f7f89545803e21991886f649d9a0f8f3017031494cb3ae37d1b2e49f",
+            "short_id": "e660e6b0f7f8",
+            "name": "ew-adv",
+            "image": "alpine:3.20",
+            "runtime": "docker",
+            "privileged": true,
+            "pod": null
+          }
+        }
+      ],
+      "chain": null,
+      "notes": [
+        "setns(CLONE_NEWNS) from inside a container"
+      ],
+      "phase": "adv-slowchain"
+    },
+    {
+      "alert_id": "EW-007-000001",
+      "ts": "2026-08-17T17:45:01.928006046Z",
+      "technique_id": "EW-007",
+      "technique": "Capability use inconsistent with container profile",
+      "mitre": "T1611",
+      "severity": "medium",
+      "rule": "capability_use_in_container",
+      "kind": "single",
+      "detect_latency_us": 91.125,
+      "container": {
+        "id": "1741fa7182515fdb609491bd6ad98560a6433888d85267b813693f1e9fae9eb0",
+        "short_id": "1741fa718251",
+        "name": "ew-benign",
+        "image": "alpine:3.20",
+        "runtime": "docker",
+        "privileged": false,
+        "pod": null
+      },
+      "events": [
+        {
+          "ts": "2026-08-17T17:45:01.928006046Z",
+          "ts_ns": 9589064128,
+          "probe": "cap_capable",
+          "pid": 741,
+          "tgid": 741,
+          "ppid": 729,
+          "uid": 0,
+          "gid": 0,
+          "comm": "runc:[2:INIT]",
+          "args": {
+            "cap": "CAP_SYS_ADMIN",
+            "cap_num": 21
+          },
+          "namespaces": {
+            "mnt": 4026532679,
+            "pid": 4026532682,
+            "net": 4026532684
+          },
+          "caps_effective": "0x000001ffffffffff",
+          "cgroup_id": 702,
+          "in_container": true,
+          "container": {
+            "id": "1741fa7182515fdb609491bd6ad98560a6433888d85267b813693f1e9fae9eb0",
+            "short_id": "1741fa718251",
+            "name": "ew-benign",
+            "image": "alpine:3.20",
+            "runtime": "docker",
+            "privileged": false,
+            "pod": null
+          }
+        }
+      ],
+      "chain": null,
+      "notes": [
+        "CAP_SYS_ADMIN used inside a non-privileged container"
+      ],
+      "phase": "benign"
+    },
+    {
+      "alert_id": "EW-007-000002",
+      "ts": "2026-08-17T17:45:01.96808538Z",
+      "technique_id": "EW-007",
+      "technique": "Capability use inconsistent with container profile",
+      "mitre": "T1611",
+      "severity": "medium",
+      "rule": "capability_use_in_container",
+      "kind": "single",
+      "detect_latency_us": 102.041,
+      "container": {
+        "id": "1741fa7182515fdb609491bd6ad98560a6433888d85267b813693f1e9fae9eb0",
+        "short_id": "1741fa718251",
+        "name": "ew-benign",
+        "image": "alpine:3.20",
+        "runtime": "docker",
+        "privileged": false,
+        "pod": null
+      },
+      "events": [
+        {
+          "ts": "2026-08-17T17:45:01.96808538Z",
+          "ts_ns": 9629143462,
+          "probe": "cap_capable",
+          "pid": 741,
+          "tgid": 741,
+          "ppid": 718,
+          "uid": 0,
+          "gid": 0,
+          "comm": "sh",
+          "args": {
+            "cap": "CAP_DAC_READ_SEARCH",
+            "cap_num": 2
+          },
+          "namespaces": {
+            "mnt": 4026532679,
+            "pid": 4026532682,
+            "net": 4026532684
+          },
+          "caps_effective": "0x000001fffeffffff",
+          "cgroup_id": 702,
+          "in_container": true,
+          "container": {
+            "id": "1741fa7182515fdb609491bd6ad98560a6433888d85267b813693f1e9fae9eb0",
+            "short_id": "1741fa718251",
+            "name": "ew-benign",
+            "image": "alpine:3.20",
+            "runtime": "docker",
+            "privileged": false,
+            "pod": null
+          }
+        }
+      ],
+      "chain": null,
+      "notes": [
+        "CAP_DAC_READ_SEARCH used inside a non-privileged container"
+      ],
+      "phase": "benign"
+    },
+    {
+      "alert_id": "EW-007-000003",
+      "ts": "2026-08-17T17:45:03.050567588Z",
+      "technique_id": "EW-007",
+      "technique": "Capability use inconsistent with container profile",
+      "mitre": "T1611",
+      "severity": "medium",
+      "rule": "capability_use_in_container",
+      "kind": "single",
+      "detect_latency_us": 24.542,
+      "container": {
+        "id": "4565a0db79fd0f7e8b1538ae945a07fddb8b58fc7ef47f5efbe3d946e05089fa",
+        "short_id": "4565a0db79fd",
+        "name": "ew-esc",
+        "image": "alpine:3.20",
+        "runtime": "docker",
+        "privileged": false,
+        "pod": null
+      },
+      "events": [
+        {
+          "ts": "2026-08-17T17:45:03.050567588Z",
+          "ts_ns": 10711625670,
+          "probe": "cap_capable",
+          "pid": 1436,
+          "tgid": 1436,
+          "ppid": 1424,
+          "uid": 0,
+          "gid": 0,
+          "comm": "runc:[2:INIT]",
+          "args": {
+            "cap": "CAP_SYS_ADMIN",
+            "cap_num": 21
+          },
+          "namespaces": {
+            "mnt": 4026532679,
+            "pid": 4026532682,
+            "net": 4026532684
+          },
+          "caps_effective": "0x000001ffffffffff",
+          "cgroup_id": 787,
+          "in_container": true,
+          "container": {
+            "id": "4565a0db79fd0f7e8b1538ae945a07fddb8b58fc7ef47f5efbe3d946e05089fa",
+            "short_id": "4565a0db79fd",
+            "name": "ew-esc",
+            "image": "alpine:3.20",
+            "runtime": "docker",
+            "privileged": false,
+            "pod": null
+          }
+        }
+      ],
+      "chain": null,
+      "notes": [
+        "CAP_SYS_ADMIN used inside a non-privileged container"
+      ],
+      "phase": "escape-EW-001"
+    },
+    {
+      "alert_id": "EW-007-000005",
+      "ts": "2026-08-17T17:45:03.896200005Z",
+      "technique_id": "EW-007",
+      "technique": "Capability use inconsistent with container profile",
+      "mitre": "T1611",
+      "severity": "medium",
+      "rule": "capability_use_in_container",
+      "kind": "single",
+      "detect_latency_us": 45.125,
+      "container": {
+        "id": "038c09bf37a9588439c68914fa8b5c60c5a507dd2855fee6cd2c10efa69b2f2a",
+        "short_id": "038c09bf37a9",
+        "name": "ew-esc",
+        "image": "alpine:3.20",
+        "runtime": "docker",
+        "privileged": false,
+        "pod": null
+      },
+      "events": [
+        {
+          "ts": "2026-08-17T17:45:03.896200005Z",
+          "ts_ns": 11557258087,
+          "probe": "cap_capable",
+          "pid": 1504,
+          "tgid": 1504,
+          "ppid": 1492,
+          "uid": 0,
+          "gid": 0,
+          "comm": "runc:[2:INIT]",
+          "args": {
+            "cap": "CAP_SYS_ADMIN",
+            "cap_num": 21
+          },
+          "namespaces": {
+            "mnt": 4026532679,
+            "pid": 4026532682,
+            "net": 4026532684
+          },
+          "caps_effective": "0x000001ffffffffff",
+          "cgroup_id": 872,
+          "in_container": true,
+          "container": {
+            "id": "038c09bf37a9588439c68914fa8b5c60c5a507dd2855fee6cd2c10efa69b2f2a",
+            "short_id": "038c09bf37a9",
+            "name": "ew-esc",
+            "image": "alpine:3.20",
+            "runtime": "docker",
+            "privileged": false,
+            "pod": null
+          }
+        }
+      ],
+      "chain": null,
+      "notes": [
+        "CAP_SYS_ADMIN used inside a non-privileged container"
+      ],
+      "phase": "escape-EW-002"
+    },
+    {
+      "alert_id": "EW-007-000006",
+      "ts": "2026-08-17T17:45:03.897579797Z",
+      "technique_id": "EW-007",
+      "technique": "Capability use inconsistent with container profile",
+      "mitre": "T1611",
+      "severity": "medium",
+      "rule": "capability_use_in_container",
+      "kind": "single",
+      "detect_latency_us": 47.917,
+      "container": {
+        "id": "038c09bf37a9588439c68914fa8b5c60c5a507dd2855fee6cd2c10efa69b2f2a",
+        "short_id": "038c09bf37a9",
+        "name": "ew-esc",
+        "image": "alpine:3.20",
+        "runtime": "docker",
+        "privileged": false,
+        "pod": null
+      },
+      "events": [
+        {
+          "ts": "2026-08-17T17:45:03.897579797Z",
+          "ts_ns": 11558637879,
+          "probe": "cap_capable",
+          "pid": 1504,
+          "tgid": 1504,
+          "ppid": 1492,
+          "uid": 0,
+          "gid": 0,
+          "comm": "runc:[2:INIT]",
+          "args": {
+            "cap": "CAP_DAC_READ_SEARCH",
+            "cap_num": 2
+          },
+          "namespaces": {
+            "mnt": 4026532679,
+            "pid": 4026532682,
+            "net": 4026532684
+          },
+          "caps_effective": "0x000001fffeffffff",
+          "cgroup_id": 872,
+          "in_container": true,
+          "container": {
+            "id": "038c09bf37a9588439c68914fa8b5c60c5a507dd2855fee6cd2c10efa69b2f2a",
+            "short_id": "038c09bf37a9",
+            "name": "ew-esc",
+            "image": "alpine:3.20",
+            "runtime": "docker",
+            "privileged": false,
+            "pod": null
+          }
+        }
+      ],
+      "chain": null,
+      "notes": [
+        "CAP_DAC_READ_SEARCH used inside a non-privileged container"
+      ],
+      "phase": "escape-EW-002"
+    },
+    {
+      "alert_id": "EW-007-000012",
+      "ts": "2026-08-17T17:45:08.090456757Z",
+      "technique_id": "EW-007",
+      "technique": "Capability use inconsistent with container profile",
+      "mitre": "T1611",
+      "severity": "medium",
+      "rule": "capability_use_in_container",
+      "kind": "single",
+      "detect_latency_us": 1519.042,
+      "container": {
+        "id": "13b24170e7bd45e65d00236afd0d7e12e9da0034e033d8bc3ca5260381ac0456",
+        "short_id": "13b24170e7bd",
+        "name": "ew-esc",
+        "image": "alpine:3.20",
+        "runtime": "docker",
+        "privileged": false,
+        "pod": null
+      },
+      "events": [
+        {
+          "ts": "2026-08-17T17:45:08.090456757Z",
+          "ts_ns": 15751514839,
+          "probe": "cap_capable",
+          "pid": 1855,
+          "tgid": 1855,
+          "ppid": 1843,
+          "uid": 0,
+          "gid": 0,
+          "comm": "runc:[2:INIT]",
+          "args": {
+            "cap": "CAP_SYS_ADMIN",
+            "cap_num": 21
+          },
+          "namespaces": {
+            "mnt": 4026532679,
+            "pid": 4026532682,
+            "net": 4026532684
+          },
+          "caps_effective": "0x000001ffffffffff",
+          "cgroup_id": 1297,
+          "in_container": true,
+          "container": {
+            "id": "13b24170e7bd45e65d00236afd0d7e12e9da0034e033d8bc3ca5260381ac0456",
+            "short_id": "13b24170e7bd",
+            "name": "ew-esc",
+            "image": "alpine:3.20",
+            "runtime": "docker",
+            "privileged": false,
+            "pod": null
+          }
+        }
+      ],
+      "chain": null,
+      "notes": [
+        "CAP_SYS_ADMIN used inside a non-privileged container"
+      ],
+      "phase": "escape-EW-007"
+    },
+    {
+      "alert_id": "EW-008-000013",
+      "ts": "2026-08-17T17:45:08.914394425Z",
+      "technique_id": "EW-008",
+      "technique": "Namespace creation via unshare",
+      "mitre": "T1611",
+      "severity": "medium",
+      "rule": "unshare_new_namespace",
+      "kind": "single",
+      "detect_latency_us": 181.458,
+      "container": {
+        "id": "ad4cbc4876e161a8e909dd94fe769cffef556b38cf190cccd49eb6a9fd2b1aac",
+        "short_id": "ad4cbc4876e1",
+        "name": "ew-esc",
+        "image": "alpine:3.20",
+        "runtime": "docker",
+        "privileged": true,
+        "pod": null
+      },
+      "events": [
+        {
+          "ts": "2026-08-17T17:45:08.914394425Z",
+          "ts_ns": 16575452507,
+          "probe": "unshare",
+          "pid": 1921,
+          "tgid": 1921,
+          "ppid": 1899,
+          "uid": 0,
+          "gid": 0,
+          "comm": "trigger",
+          "args": {
+            "flags": "0x4020000",
+            "ns_names": [
+              "CLONE_NEWNS",
+              "CLONE_NEWUTS"
+            ]
+          },
+          "namespaces": {
+            "mnt": 4026532679,
+            "pid": 4026532682,
+            "net": 4026532684
+          },
+          "caps_effective": "0x000001ffffffffff",
+          "cgroup_id": 1382,
+          "in_container": true,
+          "container": {
+            "id": "ad4cbc4876e161a8e909dd94fe769cffef556b38cf190cccd49eb6a9fd2b1aac",
+            "short_id": "ad4cbc4876e1",
+            "name": "ew-esc",
+            "image": "alpine:3.20",
+            "runtime": "docker",
+            "privileged": true,
+            "pod": null
+          }
+        }
+      ],
+      "chain": null,
+      "notes": [
+        "unshare(CLONE_NEWNS|CLONE_NEWUTS) from inside a container"
+      ],
+      "phase": "escape-EW-008"
+    },
+    {
+      "alert_id": "EW-007-000016",
+      "ts": "2026-08-17T17:45:11.331164301Z",
+      "technique_id": "EW-007",
+      "technique": "Capability use inconsistent with container profile",
+      "mitre": "T1611",
+      "severity": "medium",
+      "rule": "capability_use_in_container",
+      "kind": "single",
+      "detect_latency_us": 113.416,
+      "container": {
+        "id": "016d21ab51d0c91273c805e8dd6eb41c6f8fb20af6756cdacc5c2053aa2d6cde",
+        "short_id": "016d21ab51d0",
+        "name": "ew-adv",
+        "image": "alpine:3.20",
+        "runtime": "docker",
+        "privileged": false,
+        "pod": null
+      },
+      "events": [
+        {
+          "ts": "2026-08-17T17:45:11.331164301Z",
+          "ts_ns": 18992222383,
+          "probe": "cap_capable",
+          "pid": 2129,
+          "tgid": 2129,
+          "ppid": 2117,
+          "uid": 0,
+          "gid": 0,
+          "comm": "runc:[2:INIT]",
+          "args": {
+            "cap": "CAP_SYS_ADMIN",
+            "cap_num": 21
+          },
+          "namespaces": {
+            "mnt": 4026532679,
+            "pid": 4026532682,
+            "net": 4026532684
+          },
+          "caps_effective": "0x000001ffffffffff",
+          "cgroup_id": 1637,
+          "in_container": true,
+          "container": {
+            "id": "016d21ab51d0c91273c805e8dd6eb41c6f8fb20af6756cdacc5c2053aa2d6cde",
+            "short_id": "016d21ab51d0",
+            "name": "ew-adv",
+            "image": "alpine:3.20",
+            "runtime": "docker",
+            "privileged": false,
+            "pod": null
+          }
+        }
+      ],
+      "chain": null,
+      "notes": [
+        "CAP_SYS_ADMIN used inside a non-privileged container"
+      ],
+      "phase": "adv-dockersock-link"
+    },
+    {
+      "alert_id": "EW-007-000017",
+      "ts": "2026-08-17T17:45:11.332017384Z",
+      "technique_id": "EW-007",
+      "technique": "Capability use inconsistent with container profile",
+      "mitre": "T1611",
+      "severity": "medium",
+      "rule": "capability_use_in_container",
+      "kind": "single",
+      "detect_latency_us": 29.125,
+      "container": {
+        "id": "016d21ab51d0c91273c805e8dd6eb41c6f8fb20af6756cdacc5c2053aa2d6cde",
+        "short_id": "016d21ab51d0",
+        "name": "ew-adv",
+        "image": "alpine:3.20",
+        "runtime": "docker",
+        "privileged": false,
+        "pod": null
+      },
+      "events": [
+        {
+          "ts": "2026-08-17T17:45:11.332017384Z",
+          "ts_ns": 18993075466,
+          "probe": "cap_capable",
+          "pid": 2129,
+          "tgid": 2129,
+          "ppid": 2117,
+          "uid": 0,
+          "gid": 0,
+          "comm": "runc:[2:INIT]",
+          "args": {
+            "cap": "CAP_DAC_READ_SEARCH",
+            "cap_num": 2
+          },
+          "namespaces": {
+            "mnt": 4026532679,
+            "pid": 4026532682,
+            "net": 4026532684
+          },
+          "caps_effective": "0x000001fffeffffff",
+          "cgroup_id": 1637,
+          "in_container": true,
+          "container": {
+            "id": "016d21ab51d0c91273c805e8dd6eb41c6f8fb20af6756cdacc5c2053aa2d6cde",
+            "short_id": "016d21ab51d0",
+            "name": "ew-adv",
+            "image": "alpine:3.20",
+            "runtime": "docker",
+            "privileged": false,
+            "pod": null
+          }
+        }
+      ],
+      "chain": null,
+      "notes": [
+        "CAP_DAC_READ_SEARCH used inside a non-privileged container"
+      ],
+      "phase": "adv-dockersock-link"
+    }
+  ]
+}

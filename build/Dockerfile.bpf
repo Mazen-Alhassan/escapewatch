@@ -1,0 +1,16 @@
+# Toolchain image for compiling the CO-RE eBPF object.
+# The build host for this project is macOS, whose Apple clang has no bpf
+# target, so the kernel side is compiled inside this image instead. Pinned
+# so the committed object is reproducible.
+FROM alpine:3.20
+
+RUN apk add --no-cache \
+      clang17 \
+      llvm17 \
+      libbpf-dev \
+      bpftool \
+      linux-headers \
+      make
+
+ENV CLANG=clang-17
+WORKDIR /src
